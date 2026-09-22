@@ -164,7 +164,7 @@ if(!function_exists('wcps_layout_metabox_content_layout_builder')){
 
             <script>
                 jQuery(document).ready(function($){
-                    layout_elements_option = <?php echo json_encode($layout_elements_option); ?>;
+                    layout_elements_option = <?php echo wp_json_encode($layout_elements_option, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT); ?>;
 
                     $(document).on('click','.layout-tags span',function(){
                         tag_id = $(this).attr('tag_id');
@@ -272,7 +272,15 @@ if(!function_exists('wcps_layout_metabox_content_layout_builder')){
                 'default'		=> '',
             );
 
-            $settings_tabs_field->generate_field($args);
+            // Render the generated editor UI directly: post-content sanitization
+            // removes its script/style tags and the controls' custom attributes.
+            // Field renderers remain responsible for escaping their own values.
+            printf(
+                $settings_tabs_field->field_template($args),
+                esc_html($args['title']),
+                $html,
+                wp_kses_post($args['details'])
+            );
 
 
             ob_start();
